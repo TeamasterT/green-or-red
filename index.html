@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Green or Red? — INK Research Merch</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef1ea; --panel:#ffffff; --ink:#101812; --muted:#5a665e;
+    --line:#d8ded2; --green:#149a4c; --green-bright:#22c55e; --green-soft:#dcf5e4;
+    --red:#d92d20; --red-bright:#f04438; --red-soft:#fde3e0;
+    --board:#0c1510; --board-grid:rgba(255,255,255,.07); --board-text:#f2f7f2;
+    --gold:#f5b301; --shadow:0 24px 60px rgba(16,40,24,.18);
+    --radius:22px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0a0f0c; --panel:#131a15; --ink:#eef5ee; --muted:#9db0a2;
+      --line:#263229; --green:#2fbf71; --green-soft:#123524;
+      --red:#ff6b5e; --red-soft:#3d1712;
+      --board:#081009; --shadow:0 24px 60px rgba(0,0,0,.5);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Archivo",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button{font:inherit; cursor:pointer; min-height:2.25rem}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 56px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) 480px;gap:20px 44px;align-items:start;
+    grid-template-areas:"intro board" "merch board"}
+  .intro{grid-area:intro;padding-top:14px}
+  .merch{grid-area:merch}
+  .board-col{grid-area:board;position:sticky;top:20px}
+
+  .brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase}
+  .brand .dots{display:inline-flex;gap:4px}
+  .brand .dots i{width:11px;height:11px;border-radius:50%;display:block}
+  .brand .dots i:nth-child(1){background:var(--green-bright)}
+  .brand .dots i:nth-child(2){background:var(--red-bright)}
+  .brand .dots i:nth-child(3){background:var(--ink)}
+  h1{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:.95;
+     font-size:clamp(3rem,7vw,5.2rem);margin:18px 0 14px;letter-spacing:-.01em}
+  h1 .g{color:var(--green)} h1 .r{color:var(--red)}
+  .lede{font-size:1.13rem;line-height:1.55;color:var(--muted);margin:0 0 22px;max-width:34rem}
+  .lede strong{color:var(--ink)}
+  .rules{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
+  .rules li{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+    border-radius:999px;padding:8px 14px 8px 10px;font-weight:700;font-size:.92rem}
+  .mini-candle{width:14px;height:22px;border-radius:4px;position:relative;flex:none}
+  .mini-candle::before,.mini-candle::after{content:"";position:absolute;left:50%;width:2px;height:6px;transform:translateX(-50%);background:inherit}
+  .mini-candle::before{top:-6px}.mini-candle::after{bottom:-6px}
+  .mini-candle.green{background:var(--green-bright)} .mini-candle.red{background:var(--red-bright)}
+  .rules .mono{font-family:"JetBrains Mono",monospace}
+
+  /* ---------- Game board ---------- */
+  .board{position:relative;height:min(680px,calc(100svh - 40px));min-height:520px;border-radius:28px;
+    background:
+      linear-gradient(var(--board-grid) 1px,transparent 1px),
+      linear-gradient(90deg,var(--board-grid) 1px,transparent 1px),
+      radial-gradient(120% 70% at 50% 0%,#16301f 0%,var(--board) 62%);
+    background-size:44px 44px,44px 44px,100% 100%;
+    color:var(--board-text);overflow:hidden;box-shadow:var(--shadow);
+    touch-action:manipulation;user-select:none;-webkit-user-select:none}
+  .board.shake{animation:shake .32s ease}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  .board .flash{position:absolute;inset:0;background:radial-gradient(90% 90% at 50% 50%,transparent 40%,rgba(240,68,56,.45));opacity:0;pointer-events:none;z-index:6}
+  .board .flash.on{animation:flash .35s ease}
+  @keyframes flash{0%{opacity:1}100%{opacity:0}}
+
+  .hud{position:absolute;top:0;left:0;right:0;z-index:8;padding:16px 18px 10px;
+    background:linear-gradient(rgba(4,10,6,.72),transparent);pointer-events:none}
+  .hud-row{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+  .hud .label{font-size:.68rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+  .hud .score{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:2.3rem;line-height:1}
+  .hud .streak{text-align:center;min-width:92px}
+  .hud .streak .val{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:1.35rem;line-height:1.25;color:var(--gold)}
+  .hud .streak.cold .val{color:rgba(255,255,255,.45)}
+  .hud .time{text-align:right}
+  .hud .time .val{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:2.3rem;line-height:1}
+  .hud .time.low .val{color:#ff7a6e}
+  .timebar{height:8px;border-radius:99px;background:rgba(255,255,255,.16);margin-top:10px;overflow:hidden}
+  .timebar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--green-bright);transition:width .12s linear}
+  .timebar.low i{background:var(--red-bright)}
+
+  .candle{position:absolute;top:0;left:0;width:64px;padding:10px 6px;background:none;border:0;z-index:4;
+    -webkit-tap-highlight-color:transparent;will-change:transform}
+  .candle .wick{width:3px;height:14px;margin:0 auto;border-radius:2px}
+  .candle .body{border-radius:9px;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-size:1.05rem;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .candle.green .wick{background:#2fbf71}
+  .candle.green .body{background:linear-gradient(160deg,#34d399,#149a4c);box-shadow:0 8px 22px rgba(34,197,94,.45),inset 0 2px 0 rgba(255,255,255,.35)}
+  .candle.red .wick{background:#f04438}
+  .candle.red .body{background:linear-gradient(160deg,#ff7a6e,#d92d20);box-shadow:0 8px 22px rgba(240,68,56,.4),inset 0 2px 0 rgba(255,255,255,.3)}
+  .candle.pop{animation:pop .22s ease forwards;pointer-events:none}
+  @keyframes pop{40%{scale:1.22}100%{scale:.4;opacity:0}}
+  .float{position:absolute;z-index:7;font-family:"JetBrains Mono",monospace;font-weight:800;pointer-events:none;
+    transform:translate(-50%,-50%);animation:floatUp .75s ease-out forwards;text-shadow:0 2px 8px rgba(0,0,0,.5)}
+  @keyframes floatUp{to{transform:translate(-50%,-190%);opacity:0}}
+  .particle{position:absolute;width:7px;height:7px;border-radius:50%;z-index:7;pointer-events:none}
+  .miss-note{position:absolute;bottom:14px;z-index:7;font-size:.8rem;font-weight:800;letter-spacing:.08em;
+    color:rgba(255,255,255,.65);transform:translateX(-50%);animation:floatUp .8s ease-out forwards;pointer-events:none}
+
+  .overlay{position:absolute;inset:0;z-index:10;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:28px;background:rgba(5,12,8,.66);backdrop-filter:blur(3px)}
+  .overlay[hidden]{display:none}
+  .overlay h2{font-family:"Bricolage Grotesque",sans-serif;font-size:2.1rem;line-height:1.05;margin:0 0 10px}
+  .overlay p{margin:0 0 20px;color:rgba(255,255,255,.82);line-height:1.55;max-width:19rem}
+  .overlay .demo{display:flex;gap:26px;margin-bottom:20px}
+  .overlay .demo figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;font-weight:800;font-size:.85rem}
+  .overlay .demo .big{width:44px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:1.3rem}
+  .overlay .demo .big.g{background:linear-gradient(160deg,#34d399,#149a4c);box-shadow:0 10px 26px rgba(34,197,94,.5)}
+  .overlay .demo .big.r{background:linear-gradient(160deg,#ff7a6e,#d92d20);box-shadow:0 10px 26px rgba(240,68,56,.45)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;
+    padding:15px 32px;font-weight:800;font-size:1.05rem;text-decoration:none;min-height:52px;
+    transition:transform .12s ease,filter .12s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-play{background:var(--green-bright);color:#04150a;box-shadow:0 12px 30px rgba(34,197,94,.45)}
+  .btn-play:hover{filter:brightness(1.07)}
+  .btn-shop{background:var(--ink);color:var(--bg)}
+  .btn-ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.4)}
+  .overlay .btnrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .result-score{font-family:"JetBrains Mono",monospace;font-weight:800;font-size:4.4rem;line-height:1;margin:2px 0 4px}
+  .result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:340px;margin:14px 0 20px}
+  .result-grid div{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 4px}
+  .result-grid b{display:block;font-family:"JetBrains Mono",monospace;font-size:1.25rem}
+  .result-grid span{font-size:.68rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+  .best-note{margin-top:14px;font-size:.9rem;color:rgba(255,255,255,.75)}
+  .best-note b{color:var(--gold);font-family:"JetBrains Mono",monospace}
+
+  .board-controls{display:flex;gap:8px;margin-top:12px}
+  .board-controls button{flex:1;background:var(--panel);border:1px solid var(--line);color:var(--ink);
+    border-radius:14px;padding:11px;font-weight:700;font-size:.92rem}
+  .board-controls button:disabled{opacity:.45;cursor:default}
+
+  /* ---------- Merch ---------- */
+  .merch h2{font-family:"Bricolage Grotesque",sans-serif;font-size:1.9rem;margin:26px 0 6px;line-height:1.1}
+  .merch .sub{color:var(--muted);line-height:1.55;margin:0 0 18px;max-width:34rem}
+  .tote-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .tote{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px 18px 18px;text-align:center}
+  .tote svg{width:118px;height:auto;display:block;margin:0 auto 10px}
+  .tote h3{margin:0 0 2px;font-size:1.02rem}
+  .tote .price{font-family:"JetBrains Mono",monospace;font-weight:800;color:var(--muted);margin:0 0 12px}
+  .tote a{display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border-radius:999px;
+    font-weight:800;text-decoration:none;color:#fff}
+  .tote a.g{background:var(--green)} .tote a.r{background:var(--red)}
+  @media (prefers-color-scheme: dark){.tote a.g{background:#149a4c}.tote a.r{background:#c92a1e}}
+  .code-box{margin-top:14px;background:var(--panel);border:1.5px dashed var(--green);border-radius:var(--radius);
+    padding:18px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+  .code-box .txt{flex:1;min-width:200px}
+  .code-box .txt b{font-size:1.05rem}
+  .code-box .txt p{margin:3px 0 0;color:var(--muted);font-size:.92rem;line-height:1.45}
+  .code-btn{display:inline-flex;align-items:center;gap:10px;background:var(--green-soft);color:var(--ink);
+    border:1px solid var(--line);border-radius:14px;padding:12px 18px;font-weight:800;min-height:52px}
+  .code-btn .code{font-family:"JetBrains Mono",monospace;font-size:1.15rem;letter-spacing:.06em}
+  .code-btn .hint{font-size:.8rem;color:var(--muted);font-weight:700}
+  .fine{color:var(--muted);font-size:.86rem;line-height:1.55;margin:16px 2px 0}
+  .fine a{font-weight:700}
+
+  @media (max-width:900px){
+    .wrap{padding:20px 16px 48px}
+    .layout{grid-template-columns:1fr;grid-template-areas:"intro" "board" "merch";gap:18px}
+    .intro{padding-top:2px}
+    h1{font-size:clamp(2.6rem,13vw,3.6rem);margin:12px 0 10px}
+    .lede{font-size:1.02rem;margin-bottom:16px}
+    .board-col{position:static}
+    .board{height:min(600px,72svh);min-height:480px}
+    .merch h2{margin-top:10px}
+  }
+  @media (max-width:420px){
+    .tote-grid{grid-template-columns:1fr 1fr;gap:10px}
+    .tote{padding:16px 10px 14px}
+    .tote svg{width:92px}
+    .hud .score,.hud .time .val{font-size:1.9rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    .board.shake,.candle.pop,.float,.miss-note{animation-duration:.01s}
+    .btn{transition:none}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="layout">
+
+    <section class="intro">
+      <div class="brand"><span class="dots"><i></i><i></i><i></i></span> INK Research Merch</div>
+      <h1><span class="g">Green</span> or <span class="r">Red?</span></h1>
+      <p class="lede">Candles are falling. <strong>Tap the green ones, dodge the red</strong> — you have 30 seconds. How green can your day get?</p>
+      <ul class="rules">
+        <li><span class="mini-candle green"></span> Green <span class="mono">+10</span></li>
+        <li><span class="mini-candle red"></span> Red <span class="mono">−15</span></li>
+        <li>Streak of 5 <span class="mono">+15 bonus</span></li>
+      </ul>
+    </section>
+
+    <section class="board-col" aria-label="Game">
+      <div class="board" id="board">
+        <div class="flash" id="flash"></div>
+        <div class="hud" aria-hidden="true">
+          <div class="hud-row">
+            <div><div class="label">Score</div><div class="score" id="score">0</div></div>
+            <div class="streak cold" id="streakBox"><div class="label">Streak</div><div class="val" id="streak">×0</div></div>
+            <div class="time" id="timeBox"><div class="label">Seconds</div><div class="val" id="time">30</div></div>
+          </div>
+          <div class="timebar" id="timebar"><i id="timefill"></i></div>
+        </div>
+
+        <div class="overlay" id="startOverlay">
+          <div class="demo">
+            <figure><span class="big g">▲</span>Tap me · +10</figure>
+            <figure><span class="big r">▼</span>Not me · −15</figure>
+          </div>
+          <h2>Ready?</h2>
+          <p>Green candles only. Red ones cost you points and kill your streak. It speeds up — good luck.</p>
+          <button class="btn btn-play" id="startBtn" type="button">Start · 30 seconds</button>
+        </div>
+
+        <div class="overlay" id="pauseOverlay" hidden>
+          <h2>Paused</h2>
+          <p>Catch your breath. The candles are waiting.</p>
+          <button class="btn btn-play" id="resumeBtn" type="button">Keep playing</button>
+        </div>
+
+        <div class="overlay" id="endOverlay" hidden>
+          <div class="label" style="font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.75">Time's up</div>
+          <div class="result-score" id="finalScore">0</div>
+          <h2 id="verdict" style="font-size:1.7rem">Green day!</h2>
+          <div class="result-grid">
+            <div><b id="statGreen">0</b><span>Green tapped</span></div>
+            <div><b id="statStreak">0</b><span>Best streak</span></div>
+            <div><b id="statAcc">—</b><span>Accuracy</span></div>
+          </div>
+          <div class="btnrow">
+            <button class="btn btn-play" id="againBtn" type="button">Play again</button>
+            <a class="btn btn-ghost" href="https://shop.inkresearch.com" target="_blank" rel="noopener">Wear your day →</a>
+          </div>
+          <div class="best-note" id="bestNote"></div>
+        </div>
+      </div>
+
+      <div class="board-controls">
+        <button id="pauseBtn" type="button" disabled>Pause</button>
+        <button id="soundBtn" type="button" aria-pressed="true">Sound on</button>
+      </div>
+    </section>
+
+    <section class="merch">
+      <h2>Wear your day</h2>
+      <p class="sub">Green day or red day, there's an INK Spots tote for it — spots on the front, mixed candlesticks on the back.</p>
+      <div class="tote-grid">
+        <article class="tote">
+          <svg viewBox="0 0 120 128" role="img" aria-label="Green INK Spots tote bag">
+            <path d="M38 44 V30 a22 22 0 0 1 44 0 v14" fill="none" stroke="#8a7a5f" stroke-width="6" stroke-linecap="round"/>
+            <path d="M18 44 h84 l-6 76 a6 6 0 0 1 -6 5 H30 a6 6 0 0 1 -6 -5 Z" fill="#f4ecd9" stroke="#d9cba6" stroke-width="2"/>
+            <g fill="#149a4c">
+              <circle cx="60" cy="66" r="7"/><circle cx="44" cy="76" r="6"/><circle cx="76" cy="76" r="6"/>
+              <circle cx="50" cy="92" r="6"/><circle cx="70" cy="92" r="6"/><circle cx="60" cy="104" r="5"/>
+            </g>
+          </svg>
+          <h3>Green INK Spots Tote</h3>
+          <p class="price">C$35</p>
+          <a class="g" href="https://shop.inkresearch.com" target="_blank" rel="noopener">Shop green</a>
+        </article>
+        <article class="tote">
+          <svg viewBox="0 0 120 128" role="img" aria-label="Red INK Spots tote bag">
+            <path d="M38 44 V30 a22 22 0 0 1 44 0 v14" fill="none" stroke="#8a7a5f" stroke-width="6" stroke-linecap="round"/>
+            <path d="M18 44 h84 l-6 76 a6 6 0 0 1 -6 5 H30 a6 6 0 0 1 -6 -5 Z" fill="#f4ecd9" stroke="#d9cba6" stroke-width="2"/>
+            <g fill="#d92d20">
+              <circle cx="60" cy="66" r="7"/><circle cx="44" cy="76" r="6"/><circle cx="76" cy="76" r="6"/>
+              <circle cx="50" cy="92" r="6"/><circle cx="70" cy="92" r="6"/><circle cx="60" cy="104" r="5"/>
+            </g>
+          </svg>
+          <h3>Red INK Spots Tote</h3>
+          <p class="price">C$35</p>
+          <a class="r" href="https://shop.inkresearch.com" target="_blank" rel="noopener">Shop red</a>
+        </article>
+      </div>
+
+      <div class="code-box">
+        <div class="txt">
+          <b>25% off merchandise</b>
+          <p>Use this code at checkout — a little green for your wallet, whatever the market does.</p>
+        </div>
+        <button class="code-btn" id="copyBtn" type="button">
+          <span class="code">MERCH25</span><span class="hint" id="copyHint">Tap to copy</span>
+        </button>
+      </div>
+
+      <p class="fine">Shop at <a href="https://shop.inkresearch.com" target="_blank" rel="noopener">shop.inkresearch.com</a>. MERCH25 takes 25% off merchandise (not shipping). Canada-only shipping; each piece is custom-printed to order, so please allow about 2 weeks for delivery.</p>
+    </section>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var board = document.getElementById('board');
+  var scoreEl = document.getElementById('score');
+  var streakEl = document.getElementById('streak');
+  var streakBox = document.getElementById('streakBox');
+  var timeEl = document.getElementById('time');
+  var timeBox = document.getElementById('timeBox');
+  var timebar = document.getElementById('timebar');
+  var timefill = document.getElementById('timefill');
+  var flash = document.getElementById('flash');
+  var startOverlay = document.getElementById('startOverlay');
+  var pauseOverlay = document.getElementById('pauseOverlay');
+  var endOverlay = document.getElementById('endOverlay');
+  var pauseBtn = document.getElementById('pauseBtn');
+  var soundBtn = document.getElementById('soundBtn');
+
+  var DURATION = 30;
+  var state = 'idle'; // idle | playing | paused | ended
+  var score = 0, streak = 0, bestStreak = 0, greens = 0, reds = 0;
+  var timeLeft = DURATION, spawnTimer = 0, rafId = 0, lastTs = 0, lastWholeSec = DURATION;
+  var candles = [];
+  var sessionBest = null;
+  var soundOn = true;
+  var audioCtx = null;
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- sound ---------- */
+  function ensureAudio(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(AC) audioCtx = new AC();
+    }
+    if(audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone(freq, dur, type, vol, delay){
+    if(!soundOn || !audioCtx) return;
+    var t = audioCtx.currentTime + (delay || 0);
+    var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  }
+  function sfxGood(){ tone(520 + Math.min(streak,12) * 45, 0.14, 'sine', 0.16); }
+  function sfxBonus(){ tone(880,0.12,'sine',0.15); tone(1174,0.16,'sine',0.15,0.07); }
+  function sfxBad(){ tone(150, 0.22, 'sawtooth', 0.12); tone(110, 0.26, 'sawtooth', 0.1, 0.03); }
+  function sfxTick(){ tone(980, 0.06, 'square', 0.05); }
+  function sfxEnd(){ [523,659,784,1046].forEach(function(f,i){ tone(f,0.2,'sine',0.14,i*0.11); }); }
+
+  /* ---------- HUD ---------- */
+  function renderHud(){
+    scoreEl.textContent = score;
+    streakEl.textContent = '×' + streak;
+    streakBox.classList.toggle('cold', streak < 2);
+    var shown = Math.max(0, Math.ceil(timeLeft));
+    timeEl.textContent = shown;
+    var low = timeLeft <= 10;
+    timeBox.classList.toggle('low', low && state === 'playing');
+    timebar.classList.toggle('low', low);
+    timefill.style.width = Math.max(0, timeLeft / DURATION * 100) + '%';
+  }
+
+  /* ---------- candles ---------- */
+  function progress(){ return 1 - timeLeft / DURATION; } // 0 -> 1
+  function spawn(){
+    var w = board.clientWidth;
+    var isGreen = Math.random() < 0.6;
+    var bodyH = 52 + Math.random() * 44;
+    var el = document.createElement('button');
+    el.type = 'button';
+    el.className = 'candle ' + (isGreen ? 'green' : 'red');
+    el.setAttribute('aria-label', isGreen ? 'Green candle' : 'Red candle');
+    el.tabIndex = -1;
+    el.innerHTML = '<span class="wick" style="display:block"></span>' +
+                   '<span class="body" style="height:' + bodyH + 'px">' + (isGreen ? '▲' : '▼') + '</span>' +
+                   '<span class="wick" style="display:block"></span>';
+    var x = 6 + Math.random() * Math.max(10, w - 76);
+    var c = {
+      el: el, green: isGreen, x: x, y: -130,
+      speed: (board.clientHeight * 0.34) * (0.85 + Math.random() * 0.4) * (1 + progress() * 0.85),
+      sway: Math.random() * Math.PI * 2, dead: false
+    };
+    el.style.transform = 'translate(' + x + 'px,' + c.y + 'px)';
+    el.addEventListener('pointerdown', function(ev){
+      ev.preventDefault();
+      tap(c);
+    });
+    board.appendChild(el);
+    candles.push(c);
+  }
+  function removeCandle(c){
+    c.dead = true;
+    if(c.el.parentNode) c.el.parentNode.removeChild(c.el);
+  }
+  function floatText(x, y, text, color, size){
+    var s = document.createElement('span');
+    s.className = 'float';
+    s.textContent = text;
+    s.style.left = x + 'px'; s.style.top = y + 'px';
+    s.style.color = color; s.style.fontSize = (size || 1.25) + 'rem';
+    board.appendChild(s);
+    setTimeout(function(){ if(s.parentNode) s.parentNode.removeChild(s); }, 780);
+  }
+  function burst(x, y, color){
+    if(reduced) return;
+    for(var i = 0; i < 9; i++){
+      var p = document.createElement('span');
+      p.className = 'particle';
+      p.style.background = color;
+      p.style.left = x + 'px'; p.style.top = y + 'px';
+      board.appendChild(p);
+      var ang = Math.random() * Math.PI * 2, dist = 34 + Math.random() * 46;
+      p.animate([
+        { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+        { transform: 'translate(' + (Math.cos(ang)*dist - 3) + 'px,' + (Math.sin(ang)*dist - 3) + 'px) scale(.3)', opacity: 0 }
+      ], { duration: 420 + Math.random()*220, easing: 'cubic-bezier(.2,.8,.3,1)' })
+      .onfinish = (function(el){ return function(){ if(el.parentNode) el.parentNode.removeChild(el); }; })(p);
+    }
+  }
+
+  function tap(c){
+    if(state !== 'playing' || c.dead) return;
+    var cx = c.x + 32, cy = c.y + 55;
+    c.el.classList.add('pop');
+    var el = c.el;
+    setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); }, 230);
+    c.dead = true;
+
+    if(c.green){
+      greens++; streak++;
+      if(streak > bestStreak) bestStreak = streak;
+      score += 10;
+      floatText(cx, cy, '+10', '#4ade80');
+      burst(cx, cy, '#22c55e');
+      sfxGood();
+      if(streak % 5 === 0){
+        score += 15;
+        floatText(cx, cy - 34, 'Streak +15', '#f5b301', 1.05);
+        sfxBonus();
+      }
+      if(navigator.vibrate) navigator.vibrate(12);
+    } else {
+      reds++; streak = 0;
+      score = Math.max(0, score - 15);
+      floatText(cx, cy, '−15', '#ff7a6e', 1.4);
+      burst(cx, cy, '#f04438');
+      sfxBad();
+      flash.classList.remove('on'); void flash.offsetWidth; flash.classList.add('on');
+      if(!reduced){
+        board.classList.remove('shake'); void board.offsetWidth; board.classList.add('shake');
+      }
+      if(navigator.vibrate) navigator.vibrate([30, 40, 30]);
+    }
+    renderHud();
+  }
+
+  /* ---------- game loop ---------- */
+  function loop(ts){
+    if(state !== 'playing') return;
+    if(!lastTs) lastTs = ts;
+    var dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    timeLeft -= dt;
+    var whole = Math.ceil(timeLeft);
+    if(whole !== lastWholeSec){
+      lastWholeSec = whole;
+      if(whole <= 5 && whole > 0) sfxTick();
+    }
+    if(timeLeft <= 0){
+      timeLeft = 0;
+      renderHud();
+      endGame();
+      return;
+    }
+
+    spawnTimer -= dt;
+    if(spawnTimer <= 0){
+      spawn();
+      if(progress() > 0.55 && Math.random() < 0.3) spawn();
+      spawnTimer = 0.68 - progress() * 0.3;
+    }
+
+    var h = board.clientHeight;
+    for(var i = candles.length - 1; i >= 0; i--){
+      var c = candles[i];
+      if(c.dead){ candles.splice(i, 1); continue; }
+      c.y += c.speed * dt;
+      c.sway += dt * 2.2;
+      var sx = c.x + Math.sin(c.sway) * 5;
+      c.el.style.transform = 'translate(' + sx + 'px,' + c.y + 'px)';
+      if(c.y > h - 6){
+        if(c.green && streak > 0){
+          streak = 0;
+          var note = document.createElement('span');
+          note.className = 'miss-note';
+          note.textContent = 'MISSED';
+          note.style.left = (c.x + 32) + 'px';
+          board.appendChild(note);
+          setTimeout((function(el){ return function(){ if(el.parentNode) el.parentNode.removeChild(el); }; })(note), 820);
+          renderHud();
+        }
+        removeCandle(c);
+        candles.splice(i, 1);
+      }
+    }
+    renderHud();
+    rafId = requestAnimationFrame(loop);
+  }
+
+  function clearCandles(){
+    candles.forEach(function(c){ if(c.el.parentNode) c.el.parentNode.removeChild(c.el); });
+    candles = [];
+  }
+
+  function startGame(){
+    ensureAudio();
+    clearCandles();
+    score = 0; streak = 0; bestStreak = 0; greens = 0; reds = 0;
+    timeLeft = DURATION; spawnTimer = 0.15; lastTs = 0; lastWholeSec = DURATION;
+    state = 'playing';
+    startOverlay.hidden = true;
+    pauseOverlay.hidden = true;
+    endOverlay.hidden = true;
+    pauseBtn.disabled = false;
+    pauseBtn.textContent = 'Pause';
+    renderHud();
+    cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+    board.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
+  }
+
+  function endGame(){
+    state = 'ended';
+    cancelAnimationFrame(rafId);
+    clearCandles();
+    pauseBtn.disabled = true;
+    sfxEnd();
+    if(navigator.vibrate) navigator.vibrate([40, 60, 40]);
+
+    var isBest = sessionBest === null || score > sessionBest;
+    if(isBest) sessionBest = score;
+
+    document.getElementById('finalScore').textContent = score;
+    var verdict, sub;
+    if(score >= 240){ verdict = 'Green day legend!'; }
+    else if(score >= 160){ verdict = 'Solid green day'; }
+    else if(score >= 90){ verdict = 'Mostly green'; }
+    else if(score >= 40){ verdict = 'A choppy day'; }
+    else { verdict = 'Red day. It happens.'; }
+    document.getElementById('verdict').textContent = verdict;
+    document.getElementById('statGreen').textContent = greens;
+    document.getElementById('statStreak').textContent = bestStreak;
+    var taps = greens + reds;
+    document.getElementById('statAcc').textContent = taps ? Math.round(greens / taps * 100) + '%' : '—';
+    document.getElementById('bestNote').innerHTML = isBest && score > 0
+      ? 'New best this session: <b>' + sessionBest + '</b>'
+      : 'Best this session: <b>' + sessionBest + '</b> — one more round?';
+    endOverlay.hidden = false;
+  }
+
+  function pauseGame(){
+    if(state !== 'playing') return;
+    state = 'paused';
+    cancelAnimationFrame(rafId);
+    pauseOverlay.hidden = false;
+    pauseBtn.textContent = 'Resume';
+  }
+  function resumeGame(){
+    if(state !== 'paused') return;
+    ensureAudio();
+    state = 'playing';
+    lastTs = 0;
+    pauseOverlay.hidden = true;
+    pauseBtn.textContent = 'Pause';
+    rafId = requestAnimationFrame(loop);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('againBtn').addEventListener('click', startGame);
+  document.getElementById('resumeBtn').addEventListener('click', resumeGame);
+  pauseBtn.addEventListener('click', function(){
+    if(state === 'playing') pauseGame();
+    else if(state === 'paused') resumeGame();
+  });
+  soundBtn.addEventListener('click', function(){
+    soundOn = !soundOn;
+    soundBtn.textContent = soundOn ? 'Sound on' : 'Sound off';
+    soundBtn.setAttribute('aria-pressed', String(soundOn));
+    if(soundOn) ensureAudio();
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.hidden) pauseGame();
+  });
+
+  /* ---------- copy code ---------- */
+  var copyBtn = document.getElementById('copyBtn');
+  var copyHint = document.getElementById('copyHint');
+  copyBtn.addEventListener('click', function(){
+    function done(){
+      copyHint.textContent = 'Copied ✓';
+      setTimeout(function(){ copyHint.textContent = 'Tap to copy'; }, 2000);
+    }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText('MERCH25').then(done, function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta = document.createElement('textarea');
+      ta.value = 'MERCH25';
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+      done();
+    }
+  });
+
+  renderHud();
+})();
+</script>
+</body>
+</html>
